@@ -19,7 +19,8 @@
   ===== 活動設定（每梯次只改這裡）=====
   null = 待確認，網站不會對外顯示。
   status：draft / open / full / closed / completed / cancelled
-  paymentMethod：bank_or_line（銀行轉帳或 LINE Pay，需填銀行欄位與 lineAccountId）
+  paymentMethod：online_later（先收報名、之後以 Email 寄線上付款連結；頁面不顯示任何帳號，不需填銀行／LINE 欄位）
+                 bank_or_line（銀行轉帳或 LINE Pay，需填銀行欄位與 lineAccountId）
                  line_transfer（LINE 轉帳，需填 lineAccountName／lineAccountId 或 lineAddFriendUrl）
                  bank_transfer（銀行轉帳，需填 bankName／bankCode／accountHolder／bankAccount）
   只有 status 為 open 且「必要欄位」全部填妥時，才會顯示匯款資訊與報名表單。
@@ -42,18 +43,9 @@
   "registrationDeadline": null,
   "fee": 600,
   "currency": "TWD",
-  "paymentMethod": "bank_or_line",
-  "lineAccountName": null,
-  "lineAccountId": "（已移除）",
-  "lineAddFriendUrl": null,
-  "bankName": "國泰世華銀行",
-  "bankCode": "013",
-  "bankBranch": "篤行分行",
-  "accountHolder": "鈊誠科技股份有限公司",
-  "bankAccount": "（已移除）",
+  "paymentMethod": "online_later",
   "googleClientId": "497218074417-mu8p1qmvtpodgo462cfgn39v29vuabs7.apps.googleusercontent.com",
   "apiUrl": "https://script.google.com/macros/s/AKfycbxlsZ6lZ9Mrgx86I70BWwdcj8IUOHm7gVW9GerrcaztpVduDRDNZvXfPef2hJsCOY3q/exec",
-  "contactUrl": "https://line.me/R/ti/p/removed",
   "contactEmail": "iwillstar58@gmail.com",
   "companyName": "鈊誠數位行銷股份有限公司",
   "contactPhone": "04-22035948",
@@ -856,14 +848,14 @@ html:not(.js) .hs-track,.static .hs-track{flex-wrap:wrap;transform:none!importan
     <h2 class="title" id="rg-title">找到你的下一步<br>從這場講座開始</h2>
     <div class="reg-grid">
       <div>
-        <p class="price"><b class="num">NT$600</b><span>每人入場票。銀行轉帳或 LINE Pay 付款後，再登入並填寫報名資料。</span></p>
-        <p style="color:var(--text-2);margin-top:28px">請先確認活動資訊及退款規則，以銀行轉帳或 LINE Pay 完成 600 元入場票付款，再登入 Google 帳號填寫報名資料。主辦方核對款項後，將另行通知報名結果。送出報名資料不代表已確認入場資格。</p>
+        <p class="price"><b class="num">NT$600</b><span>每人入場票。先登入並填寫報名資料，之後再以 Email 收到的連結線上付款。</span></p>
+        <p style="color:var(--text-2);margin-top:28px">請先確認活動資訊及退款規則，再登入 Google 帳號填寫報名資料。主辦方會以 Email 寄送線上付款連結（付款方式與期限以通知信為準，待確認），完成付款後才確認入場資格。送出報名資料不代表已確認入場資格。</p>
         <ol class="flow" aria-label="報名流程">
           <li>確認活動資訊與退款規則</li>
-          <li>銀行轉帳或 LINE Pay 付款 NT$600</li>
           <li>登入 Google 並填寫報名資料</li>
-          <li>主辦方核對款項</li>
-          <li>收到報名結果通知</li>
+          <li>收到 Email 付款連結</li>
+          <li>線上完成 NT$600 付款</li>
+          <li>收到報名成功通知</li>
         </ol>
       </div>
       <div class="status-box" id="regStatus"></div>
@@ -933,13 +925,14 @@ const seeded = seed => () => { seed = (seed * 16807) % 2147483647; return (seed 
 /* ---------- Config & registration ---------- */
 let CFG = {};
 try { CFG = JSON.parse(document.getElementById('event-config').textContent); } catch (e) { CFG = { status:'draft', fee:600 }; }
+const ONLINE = CFG.paymentMethod === 'online_later';
 const BOTH = CFG.paymentMethod === 'bank_or_line';
 const LINE = CFG.paymentMethod === 'line_transfer';
 const REQUIRED = ['sessionId','date','startTime','venue','googleClientId','apiUrl','refundPolicyUrl','privacyPolicyUrl']
-  .concat(LINE ? [] : ['bankName','bankCode','accountHolder','bankAccount']).concat(BOTH ? ['lineAccountId'] : []);
+  .concat((LINE || ONLINE) ? [] : ['bankName','bankCode','accountHolder','bankAccount']).concat(BOTH ? ['lineAccountId'] : []);
 const missing = REQUIRED.filter(k => CFG[k] === null || CFG[k] === undefined || CFG[k] === '');
 if (LINE && !(CFG.lineAccountId || CFG.lineAddFriendUrl)) missing.push('lineAccount');
-if (!(CFG.contactUrl || CFG.contactEmail)) missing.push('contact');
+if (!CFG.contactEmail) missing.push('contact');
 const isOpen = CFG.status === 'open' && missing.length === 0;
 const timeText = CFG.startTime ? CFG.startTime + (CFG.endTime ? '–' + CFG.endTime : '') : '';
 const placeText = CFG.venue ? CFG.venue + (CFG.address ? '（' + CFG.address + '）' : '') : '';
@@ -968,7 +961,7 @@ if (CFG.registrationDeadline) eventRows.push(['報名截止', CFG.registrationDe
 const mapLink = mapUrl ? '<p style="margin-top:-4px"><a href="' + esc(mapUrl) + '" target="_blank" rel="noopener">在 Google 地圖開啟</a></p>' : '';
 /* ---------- In-page registration (Google sign-in + Apps Script API) ---------- */
 const REG = { cred: null, who: null, gsiReady: false };
-const STATUS_LABEL = { '待核款': ['已收到報名，等待核對款項', '主辦方核對款項後，會寄信到你登入的 Email 通知報名結果。'], '已確認': ['報名成功', '款項已核對完成，期待現場見到你。詳細資訊請查看你的 Email。'], '已取消': ['報名已取消', '如有疑問，請聯絡主辦方。'] };
+const STATUS_LABEL = ONLINE ? { '待核款': ['已收到報名，付款連結將寄到你的 Email', '請留意信箱（含垃圾郵件匣）。完成線上付款後，才會確認你的入場資格。'], '已確認': ['報名成功', '款項已確認，期待現場見到你。詳細資訊請查看你的 Email。'], '已取消': ['報名已取消', '如有疑問，請聯絡主辦方。'] } : { '待核款': ['已收到報名，等待核對款項', '主辦方核對款項後，會寄信到你登入的 Email 通知報名結果。'], '已確認': ['報名成功', '款項已核對完成，期待現場見到你。詳細資訊請查看你的 Email。'], '已取消': ['報名已取消', '如有疑問，請聯絡主辦方。'] };
 function jwtPayload(t) {
   try {
     const p = t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
@@ -997,7 +990,7 @@ function regReset(text) {
 function renderLogin(text) {
   const app = document.getElementById('regApp'); if (!app) return;
   const ready = CFG.googleClientId && CFG.apiUrl;
-  app.innerHTML = '<h3 style="margin-top:28px">完成付款後，登入並填寫報名資料</h3>' +
+  app.innerHTML = '<h3 style="margin-top:28px">' + (ONLINE ? '登入並填寫報名資料' : '完成付款後，登入並填寫報名資料') + '</h3>' +
     '<p>報名需登入 Google 帳號，確認通知會寄到你登入的 Email。我們只會取得你的姓名與 Email。</p>' +
     (ready ? '<div id="gBtn" style="min-height:44px"></div>' : '<p class="rg-msg err">（測試中：尚未設定 googleClientId 與 apiUrl，登入與送出暫不可用）</p>') +
     '<div id="regMsg" class="rg-msg" role="status" aria-live="polite"></div><div id="regBody"></div>';
@@ -1012,7 +1005,7 @@ function renderLogin(text) {
 async function onCred(resp) {
   REG.cred = resp.credential; REG.who = jwtPayload(resp.credential) || {};
   const app = document.getElementById('regApp'); if (!app) return;
-  app.innerHTML = '<h3 style="margin-top:28px">完成付款後，登入並填寫報名資料</h3>' +
+  app.innerHTML = '<h3 style="margin-top:28px">' + (ONLINE ? '登入並填寫報名資料' : '完成付款後，登入並填寫報名資料') + '</h3>' +
     '<div class="rg-who"><span>已登入：<b>' + esc(REG.who.email || '') + '</b></span><button type="button" class="rg-link" id="regOut">切換帳號</button></div>' +
     '<div id="regMsg" class="rg-msg" role="status" aria-live="polite">確認報名狀態中…</div><div id="regBody"></div>';
   document.getElementById('regOut').onclick = () => regReset();
@@ -1032,12 +1025,12 @@ function renderRegistered(reg, justNow) {
 }
 function renderForm(preview) {
   const body = document.getElementById('regBody'); if (!body) return;
-  const opts = []; if (!LINE) opts.push(['bank', '銀行轉帳']); if (BOTH || LINE) opts.push(['linepay', LINE ? 'LINE 轉帳' : 'LINE Pay']);
+  const opts = []; if (ONLINE) opts.push(['later', '線上付款']); else if (!LINE) opts.push(['bank', '銀行轉帳']); if (BOTH || LINE) opts.push(['linepay', LINE ? 'LINE 轉帳' : 'LINE Pay']);
   body.innerHTML = '<form class="rg-fm" id="regForm" novalidate>' +
     '<label>姓名<input type="text" name="name" autocomplete="name" maxlength="40" required></label>' +
     '<label>手機<input type="tel" name="phone" inputmode="numeric" autocomplete="tel" placeholder="09xxxxxxxx" maxlength="14" required></label>' +
-    '<fieldset class="rg-opts"><legend>付款方式</legend>' + opts.map((o, i) => '<label><input type="radio" name="pay" value="' + o[0] + '"' + (i === 0 ? ' checked' : '') + '><span>' + o[1] + '</span></label>').join('') + '</fieldset>' +
-    '<label><span id="refLabel"></span><input type="text" name="ref" maxlength="40" required><small class="rg-hint" id="refHint"></small></label>' +
+    (ONLINE ? '<input type="hidden" name="pay" value="later">' : '<fieldset class="rg-opts"><legend>付款方式</legend>' + opts.map((o, i) => '<label><input type="radio" name="pay" value="' + o[0] + '"' + (i === 0 ? ' checked' : '') + '><span>' + o[1] + '</span></label>').join('') + '</fieldset>') +
+    (ONLINE ? '<input type="hidden" name="ref" value="">' : '<label><span id="refLabel"></span><input type="text" name="ref" maxlength="40" required><small class="rg-hint" id="refHint"></small></label>') +
     '<label>備註（選填）<textarea name="note" rows="2" maxlength="200"></textarea></label>' +
     '<input class="rg-hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">' +
     '<label class="rg-chk"><input type="checkbox" name="consent" required><span>我已閱讀並同意' +
@@ -1046,12 +1039,13 @@ function renderForm(preview) {
     '<button type="submit" class="btn btn-primary" id="regSubmit"' + (preview ? ' disabled' : '') + '>送出報名資料</button></form>';
   const form = document.getElementById('regForm');
   const sync = () => {
+    if (ONLINE) return;
     const bank = form.pay.value === 'bank';
     document.getElementById('refLabel').textContent = bank ? '匯款帳號後 5 碼' : (LINE ? '轉帳時使用的 LINE 名稱' : 'LINE Pay 付款使用的 LINE 名稱');
     document.getElementById('refHint').textContent = bank ? '請填你轉出款項的帳號末 5 碼，方便核對。' : '請填你在 LINE 顯示的名稱，方便核對。';
     form.ref.inputMode = bank ? 'numeric' : 'text'; form.ref.maxLength = bank ? 5 : 40;
   };
-  form.querySelectorAll('input[name=pay]').forEach(r => r.addEventListener('change', sync)); sync();
+  if (!ONLINE) { form.querySelectorAll('input[name=pay]').forEach(r => r.addEventListener('change', sync)); sync(); }
   form.addEventListener('submit', async ev => {
     ev.preventDefault(); if (preview) return;
     const v = { name: form.name.value.trim(), phone: form.phone.value.replace(/[\s-]/g, ''), pay: form.pay.value, ref: form.ref.value.trim(), note: form.note.value.trim(), consent: form.consent.checked, website: form.website.value };
@@ -1059,7 +1053,7 @@ function renderForm(preview) {
     let bad = null, why = '';
     if (!v.name) { bad = form.name; why = '請填寫姓名。'; }
     else if (!/^09\d{8}$/.test(v.phone)) { bad = form.phone; why = '請填寫 10 碼手機號碼，例如 0912345678。'; }
-    else if (v.pay === 'bank' ? !/^\d{5}$/.test(v.ref) : !v.ref) { bad = form.ref; why = v.pay === 'bank' ? '匯款帳號後 5 碼需為 5 位數字。' : '請填寫 LINE 名稱。'; }
+    else if (ONLINE ? false : v.pay === 'bank' ? !/^\d{5}$/.test(v.ref) : !v.ref) { bad = form.ref; why = v.pay === 'bank' ? '匯款帳號後 5 碼需為 5 位數字。' : '請填寫 LINE 名稱。'; }
     else if (!v.consent) { bad = form.consent; why = '請勾選同意個資告知與退款規則。'; }
     if (bad) { bad.setAttribute('aria-invalid', 'true'); bad.focus(); return regMsg('err', why); }
     const btn = document.getElementById('regSubmit'); btn.disabled = true; btn.textContent = '送出中…'; regMsg('', '');
@@ -1089,7 +1083,9 @@ function renderReg(test) {
   if (isOpen || test) {
     let pay;
     const bankRows = () => [['銀行', CFG.bankName + '（' + CFG.bankCode + '）' + (CFG.bankBranch ? CFG.bankBranch : '')], ['帳號', CFG.bankAccount], ['戶名', CFG.accountHolder], ['金額', 'NT$' + CFG.fee]];
-    if (BOTH) {
+    if (ONLINE) {
+      pay = '<h3 style="margin-top:28px">付款方式</h3><p>入場票 NT$' + CFG.fee + '，採線上付款。送出報名資料後，主辦方會寄付款連結到你登入的 Email，付款期限與方式以通知信為準（待確認）。</p>';
+    } else if (BOTH) {
       pay = '<h3 style="margin-top:28px">付款方式（擇一）</h3>' +
         '<p style="margin-bottom:6px;color:var(--gold)">方式一｜銀行轉帳</p>' + dl(bankRows()) +
         '<p style="margin:18px 0 6px;color:var(--gold)">方式二｜LINE Pay</p>' + dl([['LINE Pay ID', CFG.lineAccountId], ['金額', 'NT$' + CFG.fee]]) +
@@ -1107,7 +1103,7 @@ function renderReg(test) {
       pay = '<h3 style="margin-top:28px">匯款資訊</h3>' + dl([['銀行', CFG.bankName + '（' + CFG.bankCode + '）'], ['戶名', CFG.accountHolder], ['帳號', CFG.bankAccount], ['金額', 'NT$' + CFG.fee]]);
     }
     const rules = (CFG.refundPolicyUrl && CFG.privacyPolicyUrl)
-      ? '<p>付款前請先閱讀 <a href="' + esc(CFG.refundPolicyUrl) + '" target="_blank" rel="noopener">活動與退款規則</a> 及 <a href="' + esc(CFG.privacyPolicyUrl) + '" target="_blank" rel="noopener">個資告知</a>。</p>'
+      ? '<p>報名前請先閱讀 <a href="' + esc(CFG.refundPolicyUrl) + '" target="_blank" rel="noopener">活動與退款規則</a> 及 <a href="' + esc(CFG.privacyPolicyUrl) + '" target="_blank" rel="noopener">個資告知</a>。</p>'
       : (test ? '<p style="color:var(--muted)">（測試中：活動與退款規則、個資告知尚未設定）</p>' : '');
     box.innerHTML = (test && !isOpen
         ? '<span class="pill open">測試模式</span><p style="color:var(--gold);font-size:14px">此畫面只在網址加上 ?test=1 時出現，一般訪客仍看到「報名尚未開放」。測試送出的資料請記得到試算表刪除。</p>'
@@ -1133,7 +1129,7 @@ renderReg(false);
   } catch (e) {}
 })();
 const fl = document.getElementById('footLinks');
-[['官方聯絡方式', CFG.contactUrl || (CFG.contactEmail ? 'mailto:' + CFG.contactEmail : null)], ['個資告知', CFG.privacyPolicyUrl], ['活動與退款規則', CFG.refundPolicyUrl]].forEach(l => {
+[['官方聯絡方式', (CFG.contactEmail ? 'mailto:' + CFG.contactEmail : null)], ['個資告知', CFG.privacyPolicyUrl], ['活動與退款規則', CFG.refundPolicyUrl]].forEach(l => {
   const li = document.createElement('li');
   li.innerHTML = l[1] ? '<a href="' + esc(l[1]) + '" target="_blank" rel="noopener">' + l[0] + '</a>' : '<span>' + l[0] + '（待公布）</span>';
   fl.appendChild(li);

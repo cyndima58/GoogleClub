@@ -116,7 +116,7 @@ function register_(user, req) {
     row[COL.EMAIL - 1] = safe_(user.email);
     row[COL.NAME - 1] = safe_(v.name);
     row[COL.PHONE - 1] = "'" + v.phone; // 保留開頭 0
-    row[COL.PAY - 1] = v.pay === 'bank' ? '銀行轉帳' : 'LINE';
+    row[COL.PAY - 1] = v.pay === 'later' ? '待線上付款' : (v.pay === 'bank' ? '銀行轉帳' : 'LINE');
     row[COL.REF - 1] = "'" + safe_(v.ref);
     row[COL.NOTE - 1] = safe_(v.note);
     row[COL.STATUS - 1] = ST.PENDING;
@@ -127,7 +127,7 @@ function register_(user, req) {
     sheet_().appendRow(row);
     SpreadsheetApp.flush();
 
-    mailReceived_(user.email, v.name, id);
+    mailReceived_(user.email, v.name, id, v.pay);
     if (CONFIG.NOTIFY_ADMIN) {
       try { MailApp.sendEmail(CONFIG.NOTIFY_ADMIN, '【新報名】' + v.name + '（' + id + '）', '姓名：' + v.name + '\nEmail：' + user.email + '\n付款：' + row[COL.PAY - 1] + ' ' + v.ref); } catch (e) {}
     }
@@ -140,7 +140,7 @@ function register_(user, req) {
 function validate_(req) {
   const name = String(req.name || '').trim();
   const phone = String(req.phone || '').replace(/[\s-]/g, '');
-  const pay = req.pay === 'bank' || req.pay === 'linepay' ? req.pay : '';
+  const pay = req.pay === 'bank' || req.pay === 'linepay' || req.pay === 'later' ? req.pay : '';
   const ref = String(req.ref || '').trim();
   const note = String(req.note || '').trim();
   if (!name || name.length > 40) return { error: '請填寫姓名（40 字內）。' };
@@ -261,10 +261,10 @@ function eventBlock_() {
   return '<p>活動：' + esc_(CONFIG.EVENT_TITLE) + '<br>時間：' + esc_(CONFIG.EVENT_WHEN) + '<br>地點：' + esc_(CONFIG.EVENT_PLACE) + '</p>';
 }
 
-function mailReceived_(to, name, id) {
+function mailReceived_(to, name, id, pay) {
   try {
     mail_(to, '【已收到報名】' + CONFIG.EVENT_TITLE,
-      '<p>' + esc_(name) + ' 你好，</p><p>我們已收到你的報名資料（編號 <b>' + esc_(id) + '</b>）。主辦方核對款項（NT$' + CONFIG.FEE + '）後，會再寄信通知你報名結果。</p>' +
+      '<p>' + esc_(name) + ' 你好，</p><p>我們已收到你的報名資料（編號 <b>' + esc_(id) + '</b>）。' + (pay === 'later' ? '主辦方會另寄線上付款連結（NT$' + CONFIG.FEE + '）給你，完成付款後才確認入場資格。' : '主辦方核對款項（NT$' + CONFIG.FEE + '）後，會再寄信通知你報名結果。') + '</p>' +
       eventBlock_() + '<p>這封信只代表已收到資料，尚不代表已確認入場資格。</p><p>' + esc_(CONFIG.ORGANIZER) + '</p>');
   } catch (e) { console.error('mailReceived_ failed', e); }
 }
