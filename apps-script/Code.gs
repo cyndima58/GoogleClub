@@ -21,7 +21,7 @@ const CONFIG = {
   EVENT_WHEN: '2026/12/13（日）14:00–17:30',
   EVENT_PLACE: '沃茲新創《站前館》藝文展間（臺中市東區富仁里自由二街91號）',
   ORGANIZER: '谷哥創業俱樂部 RE:START',
-  CONTACT_EMAIL: '',                    // 回覆信箱（待確認）；空白則不設
+  CONTACT_EMAIL: 'iwillstar58@gmail.com',                    // 回覆信箱；空白則不設
   NOTIFY_ADMIN: '',                     // 有新報名時通知的管理者 Email；空白＝不通知
   ADMIN_EMAILS: ['cyndi.ma58@gmail.com'] // 可使用後台（admin.html）的 Google 帳號
 };
