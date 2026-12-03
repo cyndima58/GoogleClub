@@ -515,6 +515,23 @@ html:not(.js) .hs-track,.static .hs-track{flex-wrap:wrap;transform:none!importan
   body.print-result{background:#fff}
   body.print-result *{color:#000!important}
 }
+
+/* 年度回歸特別場 顯目區塊 */
+.spot{position:relative;padding:clamp(56px,8vw,110px) 0;background:linear-gradient(180deg,var(--bg),#080D16 50%,var(--bg))}
+.spot-card{position:relative;max-width:1040px;margin:0 auto;padding:clamp(28px,4.5vw,56px) clamp(20px,4vw,56px);border:1px solid rgba(223,193,139,.55);border-radius:28px;background:radial-gradient(ellipse 80% 120% at 50% 0,rgba(223,193,139,.14),rgba(17,27,43,.85) 70%);box-shadow:0 0 0 6px rgba(223,193,139,.06),0 30px 80px rgba(0,0,0,.45);text-align:center}
+.spot-badge{display:inline-block;padding:7px 18px;border-radius:999px;background:var(--gold);color:#1a1405;font-weight:700;font-size:clamp(13px,1.2vw,15px);letter-spacing:.14em}
+.spot-title{margin:22px 0 0;font-size:clamp(26px,4.4vw,46px);line-height:1.3;font-weight:700;letter-spacing:.02em}
+.spot-title em{font-style:normal;color:var(--gold)}
+.spot-sub{margin:12px 0 0;color:var(--text-2);font-size:clamp(15px,1.4vw,18px)}
+.spot-grid{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:clamp(12px,2vw,24px);margin:clamp(24px,3.5vw,40px) 0 0;text-align:left}
+.spot-item{padding:20px 22px;border:1px solid var(--border);border-radius:18px;background:rgba(5,7,12,.55)}
+.spot-item dt{font-size:13px;letter-spacing:.2em;color:var(--gold);margin:0 0 8px}
+.spot-item dd{margin:0;font-size:clamp(22px,2.8vw,34px);line-height:1.3;font-weight:700;color:var(--text)}
+.spot-item dd small{display:block;margin-top:6px;font-size:clamp(14px,1.3vw,16px);font-weight:400;color:var(--text-2);line-height:1.6}
+.spot-cta{margin-top:clamp(24px,3vw,36px);display:flex;gap:12px;justify-content:center;flex-wrap:wrap;align-items:center}
+.spot-cta span{color:var(--text-2);font-size:15px}
+@media (max-width:760px){.spot-item dd{font-size:clamp(19px,5.4vw,26px)}#spotTime,#spotDate{white-space:nowrap}.spot-grid{grid-template-columns:1fr 1fr}.spot-item.place{grid-column:1/-1}.spot-item{padding:16px 16px}}
+@media (max-width:380px){.spot-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -571,6 +588,23 @@ html:not(.js) .hs-track,.static .hs-track{flex-wrap:wrap;transform:none!importan
       <small>三位講師 × 兩位實踐者 × 真實經驗 × 自我探索</small>
     </div>
     <div class="scroll-cue" aria-hidden="true">往下捲動<i></i></div>
+  </div>
+</section>
+
+<!-- 年度回歸特別場 -->
+<section class="spot" id="spotlight" aria-labelledby="spot-title">
+  <div class="wrap">
+    <div class="spot-card">
+      <span class="spot-badge">谷哥創業俱樂部｜年度回歸特別場</span>
+      <h2 class="spot-title" id="spot-title">2026 年度回歸特別場<br><em>僅此一場．限席開放</em></h2>
+      <p class="spot-sub">AI 時代，找到自己的可能性｜星辰聯盟 AI 人生探索講座</p>
+      <dl class="spot-grid">
+        <div class="spot-item"><dt>日期</dt><dd id="spotDate">2026/12/13<small>（日）</small></dd></div>
+        <div class="spot-item"><dt>時間</dt><dd id="spotTime">14:00–17:30<small>約 3.5 小時</small></dd></div>
+        <div class="spot-item place"><dt>地點</dt><dd id="spotPlace">沃茲新創《站前館》藝文展間<small>臺中市東區富仁里自由二街91號</small></dd></div>
+      </dl>
+      <div class="spot-cta"><a class="btn btn-primary" href="#registration">我要報名</a><span>入場票 NT$ 600</span></div>
+    </div>
   </div>
 </section>
 
@@ -950,6 +984,15 @@ document.getElementById('heroCta').textContent = isOpen ? '查看活動與報名
 document.getElementById('mobileCtaBtn').textContent = isOpen ? '立即訂票' : '查看活動資訊';
 if (CFG.date && CFG.venue) document.getElementById('metaWhen').textContent = CFG.date + '｜' + CFG.venue;
 if (timeText) document.getElementById('metaTime').textContent = timeText;
+
+(function(){
+  const m=/^(\d{4}\/\d{1,2}\/\d{1,2})\s*(（.*）)?/.exec(CFG.date||'');
+  const q=id=>document.getElementById(id);
+  if(m) q('spotDate').innerHTML=m[1]+(m[2]?'<small>'+m[2]+'</small>':'');
+  if(timeText) q('spotTime').innerHTML=timeText+(CFG.durationMinutes?'<small>約 '+(CFG.durationMinutes/60).toFixed(1).replace('.0','')+' 小時</small>':'');
+  if(CFG.venue) q('spotPlace').innerHTML=CFG.venue+(CFG.address?'<small>'+CFG.address+'</small>':'');
+  if(CFG.fee) { const f=document.querySelector('.spot-cta span'); if(f) f.textContent='入場票 NT$ '+CFG.fee; }
+})();
 
 const STATUS = {
   draft:{pill:'規劃中',title:'報名尚未開放',body:'報名尚未正式開放，請勿提前付款。正式開放後將在此公布付款方式與報名入口。'},
