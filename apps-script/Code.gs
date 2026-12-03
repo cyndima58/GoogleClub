@@ -22,7 +22,8 @@ const CONFIG = {
   EVENT_PLACE: '沃茲新創《站前館》藝文展間（臺中市東區富仁里自由二街91號）',
   ORGANIZER: '谷哥創業俱樂部 RE:START',
   CONTACT_EMAIL: '',                    // 回覆信箱（待確認）；空白則不設
-  NOTIFY_ADMIN: ''                      // 有新報名時通知的管理者 Email；空白＝不通知
+  NOTIFY_ADMIN: '',                     // 有新報名時通知的管理者 Email；空白＝不通知
+  ADMIN_EMAILS: ['cyndi.ma58@gmail.com'] // 可使用後台（admin.html）的 Google 帳號
 };
 
 const HEADERS = ['報名編號', '報名時間', 'Email', '姓名', '手機', '付款方式', '付款核對資訊', '備註', '狀態', '已寄通知', '核款備註', '梯次', 'Google ID'];
@@ -45,6 +46,12 @@ function doPost(e) {
     const user = verifyIdToken_(req.credential);
     if (!user) return json_({ ok: false, code: 'AUTH', message: '登入驗證失敗，請重新登入。' });
     if (req.action === 'lookup') return json_(lookup_(user));
+    if (String(req.action).indexOf('admin') === 0) {
+      if (!isAdmin_(user.email)) return json_({ ok: false, code: 'FORBIDDEN', message: '此帳號沒有後台權限。' });
+      if (req.action === 'adminList') return json_(adminList_());
+      if (req.action === 'adminUpdate') return json_(adminUpdate_(req));
+      return json_({ ok: false, code: 'BAD_REQUEST', message: '未知的操作。' });
+    }
     if (req.action === 'register') return json_(register_(user, req));
     return json_({ ok: false, code: 'BAD_REQUEST', message: '未知的操作。' });
   } catch (err) {
@@ -144,6 +151,62 @@ function validate_(req) {
   if (note.length > 200) return { error: '備註請在 200 字內。' };
   if (req.consent !== true) return { error: '請先同意個資告知與退款規則。' };
   return { name: name, phone: phone, pay: pay, ref: ref, note: note };
+}
+
+/* ===================== 後台（僅 ADMIN_EMAILS 可用） ===================== */
+
+function isAdmin_(email) {
+  return CONFIG.ADMIN_EMAILS.map(e => String(e).toLowerCase()).indexOf(String(email).toLowerCase()) !== -1;
+}
+
+function adminRow_(r) {
+  return {
+    id: r[COL.ID - 1], time: String(r[COL.TIME - 1]), email: r[COL.EMAIL - 1], name: r[COL.NAME - 1],
+    phone: String(r[COL.PHONE - 1]), pay: r[COL.PAY - 1], ref: String(r[COL.REF - 1]), note: r[COL.NOTE - 1],
+    status: r[COL.STATUS - 1], mailed: r[COL.MAILED - 1], adminNote: r[COL.ADMIN_NOTE - 1]
+  };
+}
+
+function adminList_() {
+  const all = rows_().filter(r => r[COL.SESSION - 1] === CONFIG.SESSION_ID).map(adminRow_);
+  const count = st => all.filter(r => r.status === st).length;
+  return {
+    ok: true, rows: all,
+    stats: { total: all.length, pending: count(ST.PENDING), confirmed: count(ST.CONFIRMED), cancelled: count(ST.CANCELLED), remaining: remaining_() },
+    config: { capacity: CONFIG.CAPACITY, fee: CONFIG.FEE, state: currentState_(), session: CONFIG.SESSION_ID, event: CONFIG.EVENT_TITLE }
+  };
+}
+
+function adminUpdate_(req) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sh = sheet_();
+    const all = rows_();
+    let idx = -1;
+    for (let i = 0; i < all.length; i++) if (all[i][COL.ID - 1] === req.id) { idx = i; break; }
+    if (idx < 0) return { ok: false, code: 'NOT_FOUND', message: '找不到這筆報名。' };
+    const rowNo = idx + 2;
+    const cur = all[idx];
+    let mailNote = '';
+    if (typeof req.adminNote === 'string') sh.getRange(rowNo, COL.ADMIN_NOTE).setValue(safe_(req.adminNote.slice(0, 300)));
+    if (req.status) {
+      if ([ST.PENDING, ST.CONFIRMED, ST.CANCELLED].indexOf(req.status) < 0) return { ok: false, code: 'INVALID', message: '狀態不正確。' };
+      sh.getRange(rowNo, COL.STATUS).setValue(req.status);
+      if (req.status === ST.CONFIRMED && cur[COL.MAILED - 1] !== '成功信') {
+        try {
+          mailConfirmed_(cur[COL.EMAIL - 1], cur[COL.NAME - 1], cur[COL.ID - 1]);
+          sh.getRange(rowNo, COL.MAILED).setValue('成功信');
+          mailNote = '已寄出報名成功通知。';
+        } catch (e) { mailNote = '狀態已更新，但寄信失敗：' + e; }
+      }
+    }
+    SpreadsheetApp.flush();
+    const fresh = sh.getRange(rowNo, 1, 1, HEADERS.length).getValues()[0];
+    return { ok: true, row: adminRow_(fresh), message: mailNote };
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 /* ===================== 試算表工具 ===================== */
