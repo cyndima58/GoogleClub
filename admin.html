@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>報名後台｜谷哥創業俱樂部 RE:START</title>
+<script id="admin-config" type="application/json">
+{ "googleClientId": "497218074417-mu8p1qmvtpodgo462cfgn39v29vuabs7.apps.googleusercontent.com", "apiUrl": "https://script.google.com/macros/s/AKfycbxlsZ6lZ9Mrgx86I70BWwdcj8IUOHm7gVW9GerrcaztpVduDRDNZvXfPef2hJsCOY3q/exec", "sessionId": "2026-12-13-TC" }
+</script>
+<style>
+:root{--bg:#05070C;--surface:#0E1623;--text:#F1F5F9;--text-2:#B6C2D4;--muted:#7E8DA3;--ice:#87DFEF;--gold:#DFC18B;--border:#263142;--ok:#7BE0A5;--warn:#F2C879;--bad:#FFB4A8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px clamp(16px,3vw,32px);border-bottom:1px solid var(--border)}
+header h1{font-size:18px;margin:0}
+header small{display:block;color:var(--muted);font-weight:400;font-size:13px}
+main{padding:20px clamp(16px,3vw,32px) 80px;max-width:1400px;margin:0 auto}
+button,input,select{font:inherit}
+.btn{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--text);cursor:pointer}
+.btn:hover{border-color:var(--ice)}
+.btn.p{background:var(--ice);color:#03141A;border-color:var(--ice)}
+.btn.sm{min-height:34px;padding:0 12px;font-size:14px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+#login{max-width:420px;margin:12vh auto;text-align:center}
+#login p{color:var(--text-2)}
+#msg{margin:12px 0;min-height:1.2em;color:var(--bad)}
+#msg.ok{color:var(--ok)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:8px 0 20px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px 16px}
+.stat b{display:block;font-size:28px;line-height:1.2}
+.stat span{color:var(--muted);font-size:13px}
+.stat.w b{color:var(--warn)}.stat.o b{color:var(--ok)}.stat.c b{color:var(--muted)}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.bar input[type=search],.bar select{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text)}
+.bar input[type=search]{flex:1 1 220px}
+.sp{flex:1}
+.tw{overflow-x:auto;border:1px solid var(--border);border-radius:16px}
+table{border-collapse:collapse;width:100%;min-width:980px;background:var(--surface)}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+th{font-weight:500;color:var(--muted);font-size:13px;white-space:nowrap;position:sticky;top:0;background:var(--surface)}
+tr:last-child td{border-bottom:0}
+td.n{white-space:nowrap}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;border:1px solid}
+.pill.待核款{color:var(--warn);border-color:var(--warn)}.pill.已確認{color:var(--ok);border-color:var(--ok)}.pill.已取消{color:var(--muted);border-color:var(--muted)}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+.act{display:flex;gap:6px;flex-wrap:wrap}
+td input.an{width:160px;min-height:34px;padding:0 10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text)}
+.sub{color:var(--muted);font-size:13px}
+.empty{padding:40px;text-align:center;color:var(--muted)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <h1>報名後台<small id="evt">AI 時代，找到自己的可能性</small></h1>
+  <div id="who" hidden><span id="whoMail" class="sub"></span> <button class="btn sm" id="out" type="button">登出</button></div>
+</header>
+<main>
+  <section id="login">
+    <h2>管理者登入</h2>
+    <p>請使用具有後台權限的 Google 帳號登入。</p>
+    <div id="gBtn" style="display:flex;justify-content:center;min-height:44px"></div>
+  </section>
+  <div id="msg" role="status" aria-live="polite"></div>
+  <section id="app" hidden>
+    <div class="stats" id="stats"></div>
+    <div class="bar">
+      <input type="search" id="q" placeholder="搜尋姓名、Email、手機、編號、付款資訊…" aria-label="搜尋">
+      <select id="f" aria-label="狀態篩選"><option value="">全部狀態</option><option>待核款</option><option>已確認</option><option>已取消</option></select>
+      <span class="sp"></span>
+      <button class="btn" id="reload" type="button">重新整理</button>
+      <button class="btn p" id="csv" type="button">匯出 CSV</button>
+    </div>
+    <div class="tw"><table><thead><tr>
+      <th>報名編號</th><th>報名時間</th><th>姓名</th><th>Email／手機</th><th>付款</th><th>報名者備註</th><th>狀態</th><th>核款備註</th><th>操作</th>
+    </tr></thead><tbody id="rows"></tbody></table></div>
+    <p class="sub" id="count"></p>
+  </section>
+</main>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script>
+const CFG = JSON.parse(document.getElementById('admin-config').textContent);
+const $ = id => document.getElementById(id);
+let cred = null, DATA = { rows: [], stats: {}, config: {} };
+
+function msg(text, ok) { const m = $('msg'); m.textContent = text || ''; m.className = ok ? 'ok' : ''; }
+function jwt(t) { try { const p = t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'); return JSON.parse(decodeURIComponent(atob(p).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join(''))); } catch (e) { return {}; } }
+async function api(body) {
+  const r = await fetch(CFG.apiUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ session: CFG.sessionId, credential: cred }, body)) });
+  return r.json();
+}
+function initGsi() {
+  if (!(window.google && google.accounts && google.accounts.id)) return setTimeout(initGsi, 200);
+  google.accounts.id.initialize({ client_id: CFG.googleClientId, callback: onCred, auto_select: false });
+  google.accounts.id.renderButton($('gBtn'), { theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with', locale: 'zh-TW' });
+}
+async function onCred(resp) {
+  cred = resp.credential; msg('載入中…', true);
+  await load();
+}
+async function load() {
+  try {
+    const r = await api({ action: 'adminList' });
+    if (!r.ok) {
+      if (r.code === 'AUTH') { signOut(); return msg('登入已過期，請重新登入。'); }
+      if (r.code === 'FORBIDDEN') { signOut(); return msg('這個 Google 帳號沒有後台權限。'); }
+      return msg(r.message || '載入失敗。');
+    }
+    DATA = r; msg('');
+    $('login').hidden = true; $('app').hidden = false; $('who').hidden = false; $('whoMail').textContent = jwt(cred).email || '';
+    $('evt').textContent = (r.config.event || '') + '｜' + (r.config.session || '');
+    render();
+  } catch (e) { msg('連線失敗，請稍後再試。'); }
+}
+function signOut() {
+  cred = null; try { google.accounts.id.disableAutoSelect(); } catch (e) {}
+  $('login').hidden = false; $('app').hidden = true; $('who').hidden = true;
+}
+function stat(label, v, cls) { return '<div class="stat ' + (cls || '') + '"><b>' + v + '</b><span>' + label + '</span></div>'; }
+function render() {
+  const s = DATA.stats, c = DATA.config;
+  $('stats').innerHTML = stat('全部報名', s.total) + stat('待核款', s.pending, 'w') + stat('已確認', s.confirmed, 'o') + stat('已取消', s.cancelled, 'c') +
+    stat('名額', c.capacity > 0 ? (s.pending + s.confirmed) + ' / ' + c.capacity : '不限') + stat('應收（已確認）', 'NT$' + (s.confirmed * (c.fee || 0)).toLocaleString());
+  const q = $('q').value.trim().toLowerCase(), f = $('f').value;
+  const list = DATA.rows.filter(r => (!f || r.status === f) && (!q || [r.id, r.name, r.email, r.phone, r.ref, r.note, r.adminNote].join(' ').toLowerCase().includes(q)))
+    .sort((a, b) => String(b.time).localeCompare(String(a.time)));
+  const tb = $('rows'); tb.textContent = '';
+  if (!list.length) { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 9; td.className = 'empty'; td.textContent = DATA.rows.length ? '沒有符合條件的報名。' : '目前還沒有人報名。'; tr.appendChild(td); tb.appendChild(tr); }
+  list.forEach(r => tb.appendChild(rowEl(r)));
+  $('count').textContent = '顯示 ' + list.length + ' / ' + DATA.rows.length + ' 筆';
+}
+function td(txt, cls) { const e = document.createElement('td'); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+function btn(label, cls, fn) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sm ' + (cls || ''); b.textContent = label; b.onclick = fn; return b; }
+function rowEl(r) {
+  const tr = document.createElement('tr');
+  tr.appendChild(td(r.id, 'n mono'));
+  tr.appendChild(td(r.time, 'n'));
+  tr.appendChild(td(r.name));
+  const c = td(); c.appendChild(document.createTextNode(r.email)); c.appendChild(document.createElement('br')); const ph = document.createElement('span'); ph.className = 'sub'; ph.textContent = r.phone; c.appendChild(ph); tr.appendChild(c);
+  const p = td(); p.appendChild(document.createTextNode(r.pay)); p.appendChild(document.createElement('br')); const rf = document.createElement('span'); rf.className = 'sub mono'; rf.textContent = r.ref; p.appendChild(rf); tr.appendChild(p);
+  tr.appendChild(td(r.note));
+  const st = td('', 'n'); const pill = document.createElement('span'); pill.className = 'pill ' + r.status; pill.textContent = r.status; st.appendChild(pill);
+  if (r.mailed) { const m = document.createElement('div'); m.className = 'sub'; m.textContent = '已寄' + r.mailed; st.appendChild(m); }
+  tr.appendChild(st);
+  const an = td(); const inp = document.createElement('input'); inp.className = 'an'; inp.value = r.adminNote || ''; inp.maxLength = 300; inp.setAttribute('aria-label', '核款備註');
+  inp.onchange = () => update(r, { adminNote: inp.value }, '備註已儲存。'); an.appendChild(inp); tr.appendChild(an);
+  const act = td(); const box = document.createElement('div'); box.className = 'act';
+  if (r.status !== '已確認') box.appendChild(btn('核款通過並寄信', 'p', () => { if (confirm('確認 ' + r.name + '（' + r.email + '）已完成付款？\n系統會寄出「報名成功」通知信。')) update(r, { status: '已確認' }, ''); }));
+  if (r.status !== '已取消') box.appendChild(btn('取消', '', () => { if (confirm('確定取消 ' + r.name + ' 的報名？（不會寄信，名額會釋出）')) update(r, { status: '已取消' }, '已取消。'); }));
+  if (r.status !== '待核款') box.appendChild(btn('改回待核款', '', () => update(r, { status: '待核款' }, '已改回待核款。')));
+  act.appendChild(box); tr.appendChild(act);
+  return tr;
+}
+async function update(r, patch, okText) {
+  msg('儲存中…', true);
+  try {
+    const res = await api(Object.assign({ action: 'adminUpdate', id: r.id }, patch));
+    if (!res.ok) { if (res.code === 'AUTH') { signOut(); return msg('登入已過期，請重新登入。'); } return msg(res.message || '儲存失敗。'); }
+    await load(); msg(res.message || okText || '已更新。', true);
+  } catch (e) { msg('連線失敗，請稍後再試。'); }
+}
+function csvCell(v) { v = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; }
+function exportCsv() {
+  const H = ['報名編號', '報名時間', '姓名', 'Email', '手機', '付款方式', '付款核對資訊', '報名者備註', '狀態', '已寄通知', '核款備註'];
+  const lines = [H.map(csvCell).join(',')].concat(DATA.rows.map(r => [r.id, r.time, r.name, r.email, r.phone, r.pay, r.ref, r.note, r.status, r.mailed, r.adminNote].map(csvCell).join(',')));
+  const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = '報名名單_' + (CFG.sessionId || '') + '.csv'; document.body.appendChild(a); a.click(); a.remove();
+}
+$('q').addEventListener('input', render); $('f').addEventListener('change', render);
+$('reload').onclick = () => load(); $('csv').onclick = exportCsv; $('out').onclick = signOut;
+if (!CFG.googleClientId || CFG.googleClientId.startsWith('__') || !CFG.apiUrl || CFG.apiUrl.startsWith('__')) msg('後台尚未設定 googleClientId 與 apiUrl。');
+else initGsi();
+</script>
+</body>
+</html>
