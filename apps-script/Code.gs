@@ -26,8 +26,10 @@ const CONFIG = {
   ADMIN_EMAILS: ['cyndi.ma58@gmail.com'] // 可使用後台（admin.html）的 Google 帳號
 };
 
-const HEADERS = ['報名編號', '報名時間', 'Email', '姓名', '手機', '付款方式', '付款核對資訊', '備註', '狀態', '已寄通知', '核款備註', '梯次', 'Google ID'];
-const COL = { ID: 1, TIME: 2, EMAIL: 3, NAME: 4, PHONE: 5, PAY: 6, REF: 7, NOTE: 8, STATUS: 9, MAILED: 10, ADMIN_NOTE: 11, SESSION: 12, SUB: 13 };
+const HEADERS = ['報名編號', '報名時間', 'Email', '姓名', '職涯狀態', '付款方式', '想探索的發展方向', '想釐清的問題／期待', '狀態', '已寄通知', '核款備註', '梯次', 'Google ID'];
+const COL = { ID: 1, TIME: 2, EMAIL: 3, NAME: 4, CAREER: 5, PAY: 6, DIRECTION: 7, NOTE: 8, STATUS: 9, MAILED: 10, ADMIN_NOTE: 11, SESSION: 12, SUB: 13 };
+const CAREERS = ['上班族', '自由工作者 / 接案者', '創業者 / 企業經營者', '學生', '待業 / 轉職中', '其他 / 不便透露'];
+const DIRECTIONS = ['職涯升級，提升自己的工作價值', '經營興趣型自媒體', '發展副業，增加第二收入', '專業接案與自由工作', '自主創業，建立自己的事業', '還不確定，想先探索自己'];
 const ST = { PENDING: '待核款', CONFIRMED: '已確認', CANCELLED: '已取消' };
 
 /* ===================== Web app 入口 ===================== */
@@ -115,9 +117,9 @@ function register_(user, req) {
     row[COL.TIME - 1] = Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy-MM-dd HH:mm:ss');
     row[COL.EMAIL - 1] = safe_(user.email);
     row[COL.NAME - 1] = safe_(v.name);
-    row[COL.PHONE - 1] = "'" + v.phone; // 保留開頭 0
-    row[COL.PAY - 1] = v.pay === 'later' ? '待線上付款' : (v.pay === 'bank' ? '銀行轉帳' : 'LINE');
-    row[COL.REF - 1] = "'" + safe_(v.ref);
+    row[COL.CAREER - 1] = v.career;
+    row[COL.PAY - 1] = '待線上付款';
+    row[COL.DIRECTION - 1] = v.direction;
     row[COL.NOTE - 1] = safe_(v.note);
     row[COL.STATUS - 1] = ST.PENDING;
     row[COL.MAILED - 1] = '';
@@ -127,9 +129,9 @@ function register_(user, req) {
     sheet_().appendRow(row);
     SpreadsheetApp.flush();
 
-    mailReceived_(user.email, v.name, id, v.pay);
+    mailReceived_(user.email, v.name, id);
     if (CONFIG.NOTIFY_ADMIN) {
-      try { MailApp.sendEmail(CONFIG.NOTIFY_ADMIN, '【新報名】' + v.name + '（' + id + '）', '姓名：' + v.name + '\nEmail：' + user.email + '\n付款：' + row[COL.PAY - 1] + ' ' + v.ref); } catch (e) {}
+      try { MailApp.sendEmail(CONFIG.NOTIFY_ADMIN, '【新報名】' + v.name + '（' + id + '）', '姓名：' + v.name + '\nEmail：' + user.email + '\n職涯狀態：' + v.career + '\n想探索：' + v.direction); } catch (e) {}
     }
     return { ok: true, reg: { id: id, name: v.name, status: ST.PENDING } };
   } finally {
@@ -139,18 +141,15 @@ function register_(user, req) {
 
 function validate_(req) {
   const name = String(req.name || '').trim();
-  const phone = String(req.phone || '').replace(/[\s-]/g, '');
-  const pay = req.pay === 'bank' || req.pay === 'linepay' || req.pay === 'later' ? req.pay : '';
-  const ref = String(req.ref || '').trim();
+  const career = String(req.career || '').trim();
+  const direction = String(req.direction || '').trim();
   const note = String(req.note || '').trim();
   if (!name || name.length > 40) return { error: '請填寫姓名（40 字內）。' };
-  if (!/^09\d{8}$/.test(phone)) return { error: '請填寫 10 碼手機號碼。' };
-  if (!pay) return { error: '請選擇付款方式。' };
-  if (pay === 'bank' && !/^\d{5}$/.test(ref)) return { error: '匯款帳號後 5 碼需為 5 位數字。' };
-  if (pay === 'linepay' && (!ref || ref.length > 40)) return { error: '請填寫 LINE 名稱（40 字內）。' };
-  if (note.length > 200) return { error: '備註請在 200 字內。' };
-  if (req.consent !== true) return { error: '請先同意個資告知與退款規則。' };
-  return { name: name, phone: phone, pay: pay, ref: ref, note: note };
+  if (CAREERS.indexOf(career) < 0) return { error: '請選擇目前的職涯狀態。' };
+  if (DIRECTIONS.indexOf(direction) < 0) return { error: '請選擇最想探索的發展方向。' };
+  if (note.length > 500) return { error: '想釐清的問題請在 500 字內。' };
+  if (req.consent !== true) return { error: '請先同意資料處理與退款規則。' };
+  return { name: name, career: career, direction: direction, note: note };
 }
 
 /* ===================== 後台（僅 ADMIN_EMAILS 可用） ===================== */
@@ -162,7 +161,7 @@ function isAdmin_(email) {
 function adminRow_(r) {
   return {
     id: r[COL.ID - 1], time: String(r[COL.TIME - 1]), email: r[COL.EMAIL - 1], name: r[COL.NAME - 1],
-    phone: String(r[COL.PHONE - 1]), pay: r[COL.PAY - 1], ref: String(r[COL.REF - 1]), note: r[COL.NOTE - 1],
+    career: String(r[COL.CAREER - 1]), pay: r[COL.PAY - 1], direction: String(r[COL.DIRECTION - 1]), note: r[COL.NOTE - 1],
     status: r[COL.STATUS - 1], mailed: r[COL.MAILED - 1], adminNote: r[COL.ADMIN_NOTE - 1]
   };
 }
@@ -261,10 +260,10 @@ function eventBlock_() {
   return '<p>活動：' + esc_(CONFIG.EVENT_TITLE) + '<br>時間：' + esc_(CONFIG.EVENT_WHEN) + '<br>地點：' + esc_(CONFIG.EVENT_PLACE) + '</p>';
 }
 
-function mailReceived_(to, name, id, pay) {
+function mailReceived_(to, name, id) {
   try {
     mail_(to, '【已收到報名】' + CONFIG.EVENT_TITLE,
-      '<p>' + esc_(name) + ' 你好，</p><p>我們已收到你的報名資料（編號 <b>' + esc_(id) + '</b>）。' + (pay === 'later' ? '主辦方會另寄線上付款連結（NT$' + CONFIG.FEE + '）給你，完成付款後才確認入場資格。' : '主辦方核對款項（NT$' + CONFIG.FEE + '）後，會再寄信通知你報名結果。') + '</p>' +
+      '<p>' + esc_(name) + ' 你好，</p><p>我們已收到你的報名資料（編號 <b>' + esc_(id) + '</b>）。' + '主辦方會另寄線上付款連結（NT$' + CONFIG.FEE + '）給你，完成付款後才確認入場資格。' + '</p>' +
       eventBlock_() + '<p>這封信只代表已收到資料，尚不代表已確認入場資格。</p><p>' + esc_(CONFIG.ORGANIZER) + '</p>');
   } catch (e) { console.error('mailReceived_ failed', e); }
 }
@@ -288,7 +287,7 @@ function onOpen() {
 
 function setup() {
   const sh = sheet_();
-  if (sh.getLastRow() === 0) sh.appendRow(HEADERS);
+  sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]);
   sh.setFrozenRows(1);
   sh.getRange(1, 1, 1, HEADERS.length).setFontWeight('bold');
   const rule = SpreadsheetApp.newDataValidation().requireValueInList([ST.PENDING, ST.CONFIRMED, ST.CANCELLED], true).build();

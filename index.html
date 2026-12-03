@@ -216,6 +216,9 @@ h1,h2,h3,p{margin:0}
 .rg-hint{font-size:13px;color:var(--muted)}
 .rg-opts{display:flex!important;gap:10px;flex-wrap:wrap}
 .rg-opts legend{width:100%}
+.rg-stack{flex-direction:column!important;gap:8px!important}
+.rg-stack label{border-radius:14px!important;padding:11px 16px!important}
+.rg-req{color:var(--gold);font-weight:400}
 .rg-opts label{display:flex;align-items:center;gap:8px;padding:10px 16px;border:1px solid var(--border);border-radius:999px;cursor:pointer;color:var(--text)}
 .rg-opts label:has(input:checked){border-color:var(--ice);color:var(--ice)}
 .rg-chk{display:flex!important;gap:10px;align-items:flex-start}
@@ -1023,42 +1026,36 @@ function renderRegistered(reg, justNow) {
     '<p style="font-size:14px;color:var(--muted)">沒收到信時，請先檢查垃圾郵件匣；仍找不到再聯絡主辦方。</p></div>';
   const d = document.getElementById('regDone'); if (d) d.focus({ preventScroll: false });
 }
+const CAREERS = ['上班族', '自由工作者 / 接案者', '創業者 / 企業經營者', '學生', '待業 / 轉職中', '其他 / 不便透露'];
+const DIRECTIONS = ['職涯升級，提升自己的工作價值', '經營興趣型自媒體', '發展副業，增加第二收入', '專業接案與自由工作', '自主創業，建立自己的事業', '還不確定，想先探索自己'];
 function renderForm(preview) {
   const body = document.getElementById('regBody'); if (!body) return;
-  const opts = []; if (ONLINE) opts.push(['later', '線上付款']); else if (!LINE) opts.push(['bank', '銀行轉帳']); if (BOTH || LINE) opts.push(['linepay', LINE ? 'LINE 轉帳' : 'LINE Pay']);
+  const radios = (name, list) => list.map(o => '<label><input type="radio" name="' + name + '" value="' + esc(o) + '"><span>' + esc(o) + '</span></label>').join('');
   body.innerHTML = '<form class="rg-fm" id="regForm" novalidate>' +
-    '<label>姓名<input type="text" name="name" autocomplete="name" maxlength="40" required></label>' +
-    '<label>手機<input type="tel" name="phone" inputmode="numeric" autocomplete="tel" placeholder="09xxxxxxxx" maxlength="14" required></label>' +
-    (ONLINE ? '<input type="hidden" name="pay" value="later">' : '<fieldset class="rg-opts"><legend>付款方式</legend>' + opts.map((o, i) => '<label><input type="radio" name="pay" value="' + o[0] + '"' + (i === 0 ? ' checked' : '') + '><span>' + o[1] + '</span></label>').join('') + '</fieldset>') +
-    (ONLINE ? '<input type="hidden" name="ref" value="">' : '<label><span id="refLabel"></span><input type="text" name="ref" maxlength="40" required><small class="rg-hint" id="refHint"></small></label>') +
-    '<label>備註（選填）<textarea name="note" rows="2" maxlength="200"></textarea></label>' +
+    '<label><span>姓名 <b class="rg-req" aria-hidden="true">*</b></span><input type="text" name="name" autocomplete="name" maxlength="40" placeholder="請輸入姓名" required></label>' +
+    '<fieldset class="rg-opts rg-stack"><legend>目前的職涯狀態 <b class="rg-req" aria-hidden="true">*</b></legend>' + radios('career', CAREERS) + '</fieldset>' +
+    '<fieldset class="rg-opts rg-stack"><legend>你目前最想探索的發展方向？ <b class="rg-req" aria-hidden="true">*</b></legend>' + radios('direction', DIRECTIONS) + '</fieldset>' +
+    '<label>你目前想釐清的問題或參與期待（選填）<textarea name="note" rows="3" maxlength="500" placeholder="你希望透過這場講座獲得什麼？"></textarea></label>' +
     '<input class="rg-hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">' +
-    '<label class="rg-chk"><input type="checkbox" name="consent" required><span>我已閱讀並同意' +
+    '<label class="rg-chk"><input type="checkbox" name="consent" required><span>我同意主辦方依活動報名、通知及統計目的處理資料，並已閱讀' +
       (CFG.privacyPolicyUrl ? '<a href="' + esc(CFG.privacyPolicyUrl) + '" target="_blank" rel="noopener">個資告知</a>' : '個資告知') + '與' +
       (CFG.refundPolicyUrl ? '<a href="' + esc(CFG.refundPolicyUrl) + '" target="_blank" rel="noopener">活動與退款規則</a>' : '活動與退款規則') + '。</span></label>' +
     '<button type="submit" class="btn btn-primary" id="regSubmit"' + (preview ? ' disabled' : '') + '>送出報名資料</button></form>';
   const form = document.getElementById('regForm');
-  const sync = () => {
-    if (ONLINE) return;
-    const bank = form.pay.value === 'bank';
-    document.getElementById('refLabel').textContent = bank ? '匯款帳號後 5 碼' : (LINE ? '轉帳時使用的 LINE 名稱' : 'LINE Pay 付款使用的 LINE 名稱');
-    document.getElementById('refHint').textContent = bank ? '請填你轉出款項的帳號末 5 碼，方便核對。' : '請填你在 LINE 顯示的名稱，方便核對。';
-    form.ref.inputMode = bank ? 'numeric' : 'text'; form.ref.maxLength = bank ? 5 : 40;
-  };
-  if (!ONLINE) { form.querySelectorAll('input[name=pay]').forEach(r => r.addEventListener('change', sync)); sync(); }
   form.addEventListener('submit', async ev => {
     ev.preventDefault(); if (preview) return;
-    const v = { name: form.name.value.trim(), phone: form.phone.value.replace(/[\s-]/g, ''), pay: form.pay.value, ref: form.ref.value.trim(), note: form.note.value.trim(), consent: form.consent.checked, website: form.website.value };
+    const pick = n => { const c = form.querySelector('input[name=' + n + ']:checked'); return c ? c.value : ''; };
+    const v = { name: form.name.value.trim(), career: pick('career'), direction: pick('direction'), note: form.note.value.trim(), consent: form.consent.checked, website: form.website.value };
     form.querySelectorAll('[aria-invalid]').forEach(x => x.removeAttribute('aria-invalid'));
     let bad = null, why = '';
     if (!v.name) { bad = form.name; why = '請填寫姓名。'; }
-    else if (!/^09\d{8}$/.test(v.phone)) { bad = form.phone; why = '請填寫 10 碼手機號碼，例如 0912345678。'; }
-    else if (ONLINE ? false : v.pay === 'bank' ? !/^\d{5}$/.test(v.ref) : !v.ref) { bad = form.ref; why = v.pay === 'bank' ? '匯款帳號後 5 碼需為 5 位數字。' : '請填寫 LINE 名稱。'; }
-    else if (!v.consent) { bad = form.consent; why = '請勾選同意個資告知與退款規則。'; }
+    else if (!v.career) { bad = form.querySelector('input[name=career]'); why = '請選擇目前的職涯狀態。'; }
+    else if (!v.direction) { bad = form.querySelector('input[name=direction]'); why = '請選擇你最想探索的發展方向。'; }
+    else if (!v.consent) { bad = form.consent; why = '請勾選同意資料處理，並確認已閱讀個資告知與退款規則。'; }
     if (bad) { bad.setAttribute('aria-invalid', 'true'); bad.focus(); return regMsg('err', why); }
     const btn = document.getElementById('regSubmit'); btn.disabled = true; btn.textContent = '送出中…'; regMsg('', '');
     try {
-      const r = await regApi({ action: 'register', credential: REG.cred, name: v.name, phone: v.phone, pay: v.pay, ref: v.ref, note: v.note, consent: v.consent, website: v.website });
+      const r = await regApi({ action: 'register', credential: REG.cred, name: v.name, career: v.career, direction: v.direction, note: v.note, consent: v.consent, website: v.website });
       if (r.ok) { regMsg('ok', '已收到你的報名資料。'); return renderRegistered(r.reg, true); }
       if (r.code === 'AUTH') return regReset('登入已過期或驗證失敗，請重新登入。');
       if (r.code === 'DUPLICATE' && r.reg) { regMsg('', ''); return renderRegistered(r.reg); }
