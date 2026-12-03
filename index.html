@@ -35,7 +35,7 @@
   "date": "2026/12/13（日）",
   "startTime": "14:00",
   "endTime": "17:30",
-  "durationMinutes": 180,
+  "durationMinutes": 210,
   "venue": "沃茲新創《站前館》藝文展間",
   "address": "臺中市東區富仁里自由二街91號",
   "capacity": null,
@@ -554,7 +554,7 @@ html:not(.js) .hs-track,.static .hs-track{flex-wrap:wrap;transform:none!importan
         <a class="btn btn-primary" href="#registration" id="heroCta">查看活動資訊</a>
         <a class="btn btn-ghost" href="#why">探索講座內容</a>
       </div>
-      <p class="hero-meta"><span id="metaWhen">日期與地點依梯次公布</span><span id="metaTime">預計 3 小時</span><span>入場票 <b class="num">NT$600</b>，先付款後報名</span></p>
+      <p class="hero-meta"><span id="metaWhen">日期與地點依梯次公布</span><span id="metaTime">預計 3.5 小時</span><span>入場票 <b class="num">NT$600</b>，先付款後報名</span></p>
     </div>
 
     <div class="hero-line">
@@ -752,12 +752,12 @@ html:not(.js) .hs-track,.static .hs-track{flex-wrap:wrap;transform:none!importan
 <section class="chapter agenda" id="agenda" aria-labelledby="ag-title">
   <div class="wrap">
     <p class="label">活動流程</p>
-    <h2 class="title" id="ag-title">180 分鐘 從迷惘走向行動</h2>
+    <h2 class="title" id="ag-title">210 分鐘 從迷惘走向行動</h2>
     <p class="lede" style="margin-top:20px" id="agNote">以下為相對時間；正式開始時間確認後會換算成實際鐘點。</p>
     <div class="ag-grid">
       <div class="ag-clock" aria-hidden="true">
         <div class="m num" id="agMin">0</div>
-        <div class="u">分鐘，共 180 分鐘</div>
+        <div class="u">分鐘，共 210 分鐘</div>
         <div class="bar"><i id="agBar"></i></div>
       </div>
       <ol class="ag-list" id="agList"></ol>
@@ -794,7 +794,7 @@ html:not(.js) .hs-track,.static .hs-track{flex-wrap:wrap;transform:none!importan
 <!-- S08 FORUM -->
 <section class="chapter forum neb neb-gold neb-l" id="forum" aria-labelledby="fo-title" style="padding-top:0">
   <div class="wrap">
-    <p class="label">三位講師真心話論壇</p>
+    <p class="label">五位講者圓桌論壇</p>
     <h2 class="title" id="fo-title">那些成功故事背後<br>沒有人告訴你的事</h2>
     <p class="lede" style="margin-top:24px">三位講師不是站在終點告訴你如何成功的人，而是願意分享自己走過的路、遇過的問題與仍在探索的事情的人。</p>
     <ul class="qs rv" id="forumQs">
@@ -1259,25 +1259,27 @@ setPath(0);
 
 /* ---------- Agenda ---------- */
 const AG = [
-  [0,10,'開場：AI 時代的人生選擇題','建立共鳴'],
-  [10,40,'士原老師：認識自己','釐清需求'],
-  [40,70,'東東老師：看見可能','AI 應用示範'],
-  [70,80,'中場休息與交流','休息'],
-  [80,110,'馬歆老師：找到路徑','商業與風險評估'],
-  [110,135,'星辰人生導航','自我探索'],
-  [135,160,'三位講師真心話論壇','真實經驗交流'],
-  [160,180,'個人 21 天理想人生行動計畫','建立下一步']
+  [0,20,'活動開場','馬歆老師'],
+  [20,50,'認識自己','士原老師'],
+  [50,80,'看見更多可能','東東老師'],
+  [80,100,'中場休息',''],
+  [100,125,'找到適合自己的發展路徑','馬歆老師'],
+  [125,145,'人生進行式｜斜槓副業','連連'],
+  [145,165,'人生進行式｜創業探索','仁傑'],
+  [165,190,'五位講者圓桌論壇','三位講師 + 兩位嘉賓'],
+  [190,195,'個人行動計畫','馬歆老師'],
+  [195,210,'星辰人生導航','三位講師']
 ];
 const agList = document.getElementById('agList'), agMin = document.getElementById('agMin'), agBar = document.getElementById('agBar');
 const clk = m => { if (!CFG.startTime) return null; const [h, mm] = CFG.startTime.split(':').map(Number); const t = h * 60 + mm + m; return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
-agList.innerHTML = AG.map((r, i) => '<li data-i="' + i + '"><span class="t num">' + (clk(0) ? clk(r[0]) + '–' + clk(r[1]) : String(r[0]).padStart(2,'0') + '–' + r[1]) + '<small>' + (r[1]-r[0]) + ' 分鐘</small></span><span class="w">' + r[2] + '<span class="y">' + r[3] + '</span></span></li>').join('');
+agList.innerHTML = AG.map((r, i) => '<li data-i="' + i + '"><span class="t num">' + (clk(0) ? clk(r[0]) + '–' + clk(r[1]) : String(r[0]).padStart(2,'0') + '–' + r[1]) + '<small>' + (r[1]-r[0]) + ' 分鐘</small></span><span class="w">' + r[2] + (r[3] ? '<span class="y">' + r[3] + '</span>' : '') + '</span></li>').join('');
 const agItems = [...agList.children];
 if (CFG.startTime) document.getElementById('agNote').textContent = CFG.date + ' ' + timeText + '｜' + (CFG.venue || '');
 let agCur = 0, agAnim = null;
 function setAgenda(i) {
   agItems.forEach((li, j) => li.classList.toggle('on', j === i));
   const target = AG[i][1];
-  agBar.style.width = (target / 180 * 100) + '%';
+  agBar.style.width = (target / 210 * 100) + '%';
   if (reduce) { agMin.textContent = target; agCur = target; return; }
   cancelAnimationFrame(agAnim);
   const from = agCur, t0 = performance.now();
