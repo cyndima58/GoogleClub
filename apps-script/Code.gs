@@ -26,8 +26,8 @@ const CONFIG = {
   ADMIN_EMAILS: ['cyndi.ma58@gmail.com'] // 可使用後台（admin.html）的 Google 帳號
 };
 
-const HEADERS = ['報名編號', '報名時間', 'Email', '姓名', '職涯狀態', '付款方式', '想探索的發展方向', '想釐清的問題／期待', '狀態', '已寄通知', '核款備註', '梯次', 'Google ID'];
-const COL = { ID: 1, TIME: 2, EMAIL: 3, NAME: 4, CAREER: 5, PAY: 6, DIRECTION: 7, NOTE: 8, STATUS: 9, MAILED: 10, ADMIN_NOTE: 11, SESSION: 12, SUB: 13 };
+const HEADERS = ['報名編號', '報名時間', 'Email', '姓名', '職涯狀態', '付款方式', '想探索的發展方向', '想釐清的問題／期待', '狀態', '已寄通知', '核款備註', '梯次', 'Google ID', '手機'];
+const COL = { ID: 1, TIME: 2, EMAIL: 3, NAME: 4, CAREER: 5, PAY: 6, DIRECTION: 7, NOTE: 8, STATUS: 9, MAILED: 10, ADMIN_NOTE: 11, SESSION: 12, SUB: 13, PHONE: 14 };
 const CAREERS = ['上班族', '自由工作者 / 接案者', '創業者 / 企業經營者', '學生', '待業 / 轉職中', '其他 / 不便透露'];
 const DIRECTIONS = ['職涯升級，提升自己的工作價值', '經營興趣型自媒體', '發展副業，增加第二收入', '專業接案與自由工作', '自主創業，建立自己的事業', '還不確定，想先探索自己'];
 const ST = { PENDING: '待核款', CONFIRMED: '已確認', CANCELLED: '已取消' };
@@ -126,12 +126,13 @@ function register_(user, req) {
     row[COL.ADMIN_NOTE - 1] = '';
     row[COL.SESSION - 1] = CONFIG.SESSION_ID;
     row[COL.SUB - 1] = "'" + user.sub;
+    row[COL.PHONE - 1] = "'" + v.phone; // 保留開頭 0
     sheet_().appendRow(row);
     SpreadsheetApp.flush();
 
     mailReceived_(user.email, v.name, id);
     if (CONFIG.NOTIFY_ADMIN) {
-      try { MailApp.sendEmail(CONFIG.NOTIFY_ADMIN, '【新報名】' + v.name + '（' + id + '）', '姓名：' + v.name + '\nEmail：' + user.email + '\n職涯狀態：' + v.career + '\n想探索：' + v.direction); } catch (e) {}
+      try { MailApp.sendEmail(CONFIG.NOTIFY_ADMIN, '【新報名】' + v.name + '（' + id + '）', '姓名：' + v.name + '\nEmail：' + user.email + '\n手機：' + v.phone + '\n職涯狀態：' + v.career + '\n想探索：' + v.direction); } catch (e) {}
     }
     return { ok: true, reg: { id: id, name: v.name, status: ST.PENDING } };
   } finally {
@@ -141,15 +142,17 @@ function register_(user, req) {
 
 function validate_(req) {
   const name = String(req.name || '').trim();
+  const phone = String(req.phone || '').replace(/[\s-]/g, '');
   const career = String(req.career || '').trim();
   const direction = String(req.direction || '').trim();
   const note = String(req.note || '').trim();
   if (!name || name.length > 40) return { error: '請填寫姓名（40 字內）。' };
+  if (!/^09\d{8}$/.test(phone)) return { error: '請填寫 10 碼手機號碼。' };
   if (CAREERS.indexOf(career) < 0) return { error: '請選擇目前的職涯狀態。' };
   if (DIRECTIONS.indexOf(direction) < 0) return { error: '請選擇最想探索的發展方向。' };
   if (note.length > 500) return { error: '想釐清的問題請在 500 字內。' };
   if (req.consent !== true) return { error: '請先同意資料處理與退款規則。' };
-  return { name: name, career: career, direction: direction, note: note };
+  return { name: name, phone: phone, career: career, direction: direction, note: note };
 }
 
 /* ===================== 後台（僅 ADMIN_EMAILS 可用） ===================== */
@@ -161,7 +164,7 @@ function isAdmin_(email) {
 function adminRow_(r) {
   return {
     id: r[COL.ID - 1], time: String(r[COL.TIME - 1]), email: r[COL.EMAIL - 1], name: r[COL.NAME - 1],
-    career: String(r[COL.CAREER - 1]), pay: r[COL.PAY - 1], direction: String(r[COL.DIRECTION - 1]), note: r[COL.NOTE - 1],
+    phone: String(r[COL.PHONE - 1] || ''), career: String(r[COL.CAREER - 1]), pay: r[COL.PAY - 1], direction: String(r[COL.DIRECTION - 1]), note: r[COL.NOTE - 1],
     status: r[COL.STATUS - 1], mailed: r[COL.MAILED - 1], adminNote: r[COL.ADMIN_NOTE - 1]
   };
 }

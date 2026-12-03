@@ -66,7 +66,7 @@ td input.an{width:160px;min-height:34px;padding:0 10px;border-radius:10px;border
   <section id="app" hidden>
     <div class="stats" id="stats"></div>
     <div class="bar">
-      <input type="search" id="q" placeholder="搜尋姓名、Email、職涯狀態、探索方向、編號…" aria-label="搜尋">
+      <input type="search" id="q" placeholder="搜尋姓名、Email、手機、職涯狀態、探索方向、編號…" aria-label="搜尋">
       <select id="f" aria-label="狀態篩選"><option value="">全部狀態</option><option>待核款</option><option>已確認</option><option>已取消</option></select>
       <span class="sp"></span>
       <button class="btn" id="reload" type="button">重新整理</button>
@@ -123,7 +123,7 @@ function render() {
   $('stats').innerHTML = stat('全部報名', s.total) + stat('待核款', s.pending, 'w') + stat('已確認', s.confirmed, 'o') + stat('已取消', s.cancelled, 'c') +
     stat('名額', c.capacity > 0 ? (s.pending + s.confirmed) + ' / ' + c.capacity : '不限') + stat('應收（已確認）', 'NT$' + (s.confirmed * (c.fee || 0)).toLocaleString());
   const q = $('q').value.trim().toLowerCase(), f = $('f').value;
-  const list = DATA.rows.filter(r => (!f || r.status === f) && (!q || [r.id, r.name, r.email, r.career, r.direction, r.note, r.adminNote].join(' ').toLowerCase().includes(q)))
+  const list = DATA.rows.filter(r => (!f || r.status === f) && (!q || [r.id, r.name, r.email, r.phone, r.career, r.direction, r.note, r.adminNote].join(' ').toLowerCase().includes(q)))
     .sort((a, b) => String(b.time).localeCompare(String(a.time)));
   const tb = $('rows'); tb.textContent = '';
   if (!list.length) { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 9; td.className = 'empty'; td.textContent = DATA.rows.length ? '沒有符合條件的報名。' : '目前還沒有人報名。'; tr.appendChild(td); tb.appendChild(tr); }
@@ -136,7 +136,7 @@ function rowEl(r) {
   const tr = document.createElement('tr');
   tr.appendChild(td(r.id, 'n mono'));
   tr.appendChild(td(r.time, 'n'));
-  const c = td(); c.appendChild(document.createTextNode(r.name)); c.appendChild(document.createElement('br')); const em = document.createElement('span'); em.className = 'sub'; em.textContent = r.email; c.appendChild(em); tr.appendChild(c);
+  const c = td(); c.appendChild(document.createTextNode(r.name)); c.appendChild(document.createElement('br')); const em = document.createElement('span'); em.className = 'sub'; em.textContent = r.email + (r.phone ? '\n' + r.phone : ''); em.style.whiteSpace = 'pre-line'; c.appendChild(em); tr.appendChild(c);
   tr.appendChild(td(r.career));
   tr.appendChild(td(r.direction));
   tr.appendChild(td(r.note));
@@ -163,8 +163,8 @@ async function update(r, patch, okText) {
 }
 function csvCell(v) { v = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; }
 function exportCsv() {
-  const H = ['報名編號', '報名時間', '姓名', 'Email', '職涯狀態', '付款方式', '想探索的發展方向', '想釐清的問題／期待', '狀態', '已寄通知', '核款備註'];
-  const lines = [H.map(csvCell).join(',')].concat(DATA.rows.map(r => [r.id, r.time, r.name, r.email, r.career, r.pay, r.direction, r.note, r.status, r.mailed, r.adminNote].map(csvCell).join(',')));
+  const H = ['報名編號', '報名時間', '姓名', 'Email', '手機', '職涯狀態', '付款方式', '想探索的發展方向', '想釐清的問題／期待', '狀態', '已寄通知', '核款備註'];
+  const lines = [H.map(csvCell).join(',')].concat(DATA.rows.map(r => [r.id, r.time, r.name, r.email, r.phone, r.career, r.pay, r.direction, r.note, r.status, r.mailed, r.adminNote].map(csvCell).join(',')));
   const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = '報名名單_' + (CFG.sessionId || '') + '.csv'; document.body.appendChild(a); a.click(); a.remove();
 }

@@ -1033,6 +1033,7 @@ function renderForm(preview) {
   const radios = (name, list) => list.map(o => '<label><input type="radio" name="' + name + '" value="' + esc(o) + '"><span>' + esc(o) + '</span></label>').join('');
   body.innerHTML = '<form class="rg-fm" id="regForm" novalidate>' +
     '<label><span>姓名 <b class="rg-req" aria-hidden="true">*</b></span><input type="text" name="name" autocomplete="name" maxlength="40" placeholder="請輸入姓名" required></label>' +
+    '<label><span>手機 <b class="rg-req" aria-hidden="true">*</b></span><input type="tel" name="phone" inputmode="numeric" autocomplete="tel" placeholder="09xxxxxxxx" maxlength="14" required></label>' +
     '<fieldset class="rg-opts rg-stack"><legend>目前的職涯狀態 <b class="rg-req" aria-hidden="true">*</b></legend>' + radios('career', CAREERS) + '</fieldset>' +
     '<fieldset class="rg-opts rg-stack"><legend>你目前最想探索的發展方向？ <b class="rg-req" aria-hidden="true">*</b></legend>' + radios('direction', DIRECTIONS) + '</fieldset>' +
     '<label>你目前想釐清的問題或參與期待（選填）<textarea name="note" rows="3" maxlength="500" placeholder="你希望透過這場講座獲得什麼？"></textarea></label>' +
@@ -1045,17 +1046,18 @@ function renderForm(preview) {
   form.addEventListener('submit', async ev => {
     ev.preventDefault(); if (preview) return;
     const pick = n => { const c = form.querySelector('input[name=' + n + ']:checked'); return c ? c.value : ''; };
-    const v = { name: form.name.value.trim(), career: pick('career'), direction: pick('direction'), note: form.note.value.trim(), consent: form.consent.checked, website: form.website.value };
+    const v = { name: form.name.value.trim(), phone: form.phone.value.replace(/[\s-]/g, ''), career: pick('career'), direction: pick('direction'), note: form.note.value.trim(), consent: form.consent.checked, website: form.website.value };
     form.querySelectorAll('[aria-invalid]').forEach(x => x.removeAttribute('aria-invalid'));
     let bad = null, why = '';
     if (!v.name) { bad = form.name; why = '請填寫姓名。'; }
+    else if (!/^09\d{8}$/.test(v.phone)) { bad = form.phone; why = '請填寫 10 碼手機號碼，例如 0912345678。'; }
     else if (!v.career) { bad = form.querySelector('input[name=career]'); why = '請選擇目前的職涯狀態。'; }
     else if (!v.direction) { bad = form.querySelector('input[name=direction]'); why = '請選擇你最想探索的發展方向。'; }
     else if (!v.consent) { bad = form.consent; why = '請勾選同意資料處理，並確認已閱讀個資告知與退款規則。'; }
     if (bad) { bad.setAttribute('aria-invalid', 'true'); bad.focus(); return regMsg('err', why); }
     const btn = document.getElementById('regSubmit'); btn.disabled = true; btn.textContent = '送出中…'; regMsg('', '');
     try {
-      const r = await regApi({ action: 'register', credential: REG.cred, name: v.name, career: v.career, direction: v.direction, note: v.note, consent: v.consent, website: v.website });
+      const r = await regApi({ action: 'register', credential: REG.cred, name: v.name, phone: v.phone, career: v.career, direction: v.direction, note: v.note, consent: v.consent, website: v.website });
       if (r.ok) { regMsg('ok', '已收到你的報名資料。'); return renderRegistered(r.reg, true); }
       if (r.code === 'AUTH') return regReset('登入已過期或驗證失敗，請重新登入。');
       if (r.code === 'DUPLICATE' && r.reg) { regMsg('', ''); return renderRegistered(r.reg); }
