@@ -10,7 +10,7 @@
 
 const CONFIG = {
   // Google Cloud 的 OAuth「網頁應用程式」用戶端 ID（與網頁 event-config 的 googleClientId 相同）
-  CLIENT_ID: '請貼上你的用戶端ID.apps.googleusercontent.com',
+  CLIENT_ID: '497218074417-mu8p1qmvtpodgo462cfgn39v29vuabs7.apps.googleusercontent.com',
   SESSION_ID: '2026-12-13-TC',          // 要與網頁 event-config 的 sessionId 相同
   SHEET_NAME: '報名',
   STATE: 'open',                        // open＝開放；closed＝手動截止
