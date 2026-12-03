@@ -236,6 +236,8 @@ h1,h2,h3,p{margin:0}
 .hero-ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 .hero-meta{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 32px;margin-top:28px;font-size:15px;color:var(--text-2)}
 .hero-meta b{color:var(--text);font-weight:500}
+.hero-meta span{text-shadow:0 1px 14px rgba(0,0,0,.85)}
+@media (max-width:760px){.hero-meta{flex-direction:column;align-items:center;gap:6px;width:max-content;max-width:92%;margin:28px auto 0;padding:14px 18px;background:rgba(5,7,12,.9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid var(--border);border-radius:16px;font-size:15px;line-height:1.6}.hero-meta span{color:var(--text);text-align:center}}
 .hero-line{position:absolute;z-index:3;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;padding:0 var(--gutter);
   opacity:clamp(0,calc((var(--p) - .5) * 3),1)}
 .hero-line::before{content:"";position:absolute;left:50%;top:50%;width:min(1100px,120vw);height:520px;transform:translate(-50%,-50%);background:radial-gradient(ellipse at center,rgba(5,7,12,.62),rgba(5,7,12,.3) 45%,transparent 70%);z-index:-1}
@@ -471,9 +473,13 @@ h1,h2,h3,p{margin:0}
 @media (max-width:760px){
   .mobile-cta{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:40;align-items:center;justify-content:space-between;gap:12px;background:rgba(17,27,43,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--border);border-radius:18px;padding:8px 8px 8px 18px;transition:transform .35s}
   .mobile-cta.hide{transform:translateY(150%)}
+  .mc-info{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .mc-info em i{font-style:normal;display:inline-block;white-space:nowrap}
+  .mobile-cta .btn{flex:none;white-space:nowrap}
+  .mc-info em{font-style:normal;font-size:12px;line-height:1.4;color:var(--gold);letter-spacing:.02em}
   .mobile-cta span{font-size:14px;color:var(--text-2)}
   .mobile-cta b{font-family:var(--latin);color:var(--text);font-weight:500}
-  .mobile-cta .btn{min-height:44px;padding:0 18px;font-size:15px}
+  .mobile-cta .btn{min-height:44px;padding:0 16px;font-size:15px}
 }
 
 /* Reduced motion / no-JS: everything static and readable */
@@ -548,7 +554,7 @@ html:not(.js) .hs-track,.static .hs-track{flex-wrap:wrap;transform:none!importan
         <a class="btn btn-primary" href="#registration" id="heroCta">查看活動資訊</a>
         <a class="btn btn-ghost" href="#why">探索講座內容</a>
       </div>
-      <p class="hero-meta"><span id="metaWhen">日期與地點依梯次公布</span><span id="metaTime">預計 3 小時</span><span>講座費 <b class="num">NT$600</b>，先付款後報名</span></p>
+      <p class="hero-meta"><span id="metaWhen">日期與地點依梯次公布</span><span id="metaTime">預計 3 小時</span><span>入場票 <b class="num">NT$600</b>，先付款後報名</span></p>
     </div>
 
     <div class="hero-line">
@@ -895,7 +901,7 @@ html:not(.js) .hs-track,.static .hs-track{flex-wrap:wrap;transform:none!importan
 </footer>
 
 <div class="mobile-cta hide" id="mobileCta">
-  <span>講座費 <b>NT$600</b></span>
+  <div class="mc-info"><em aria-label="2026 年度回歸特別場．僅此一場．限席開放"><i>2026 年度回歸特別場．</i><i>僅此一場．</i><i>限席開放</i></em><span>入場票 <b>NT$600</b></span></div>
   <a class="btn btn-primary" href="#registration" id="mobileCtaBtn">查看活動資訊</a>
 </div>
 
@@ -929,7 +935,7 @@ const placeText = CFG.venue ? CFG.venue + (CFG.address ? '（' + CFG.address + '
 const mapUrl = CFG.address ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(CFG.address) : '';
 
 document.getElementById('heroCta').textContent = isOpen ? '查看活動與報名｜NT$' + CFG.fee : '查看活動資訊';
-document.getElementById('mobileCtaBtn').textContent = isOpen ? '立即報名' : '查看活動資訊';
+document.getElementById('mobileCtaBtn').textContent = isOpen ? '立即訂票' : '查看活動資訊';
 if (CFG.date && CFG.venue) document.getElementById('metaWhen').textContent = CFG.date + '｜' + CFG.venue;
 if (timeText) document.getElementById('metaTime').textContent = timeText;
 
