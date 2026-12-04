@@ -1492,7 +1492,7 @@ chain.forEach((c, k) => {
 /* 廣告成效追蹤：需使用者同意才載入；只裝一次、事件不重複 */
 (function(w,d){
   var KEY='istar_consent', ATTR='istar_attr', fired={}, loaded=false;
-  var PV_ARGS=['measure','page_viewed']; /* 待確認：Page Viewed 的呼叫格式，請依廣告後台事件串流確認 */
+  var PV_ARGS=['measure','page_viewed',{type:'contents'},{opt_out:true}]; /* 依 OpenAI 後台提供的 Page Viewed 程式碼 */
   function get(k,st){try{return (st||localStorage).getItem(k)}catch(e){return null}}
   function set(k,v,st){try{(st||localStorage).setItem(k,v)}catch(e){}}
   /* 入站參數（UTM、廣告點擊識別碼） */
