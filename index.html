@@ -43,6 +43,7 @@
   "eventTitle": "AI 時代，找到自己的可能性",
   "sessionId": "2026-12-13-TC",
   "status": "open",
+  "communityNote": null,
   "timezone": "Asia/Taipei",
   "date": "2026/12/13（日）",
   "startTime": "14:00",
@@ -584,6 +585,18 @@ ul.hero-meta li+li::before{content:"·";margin-right:32px;color:var(--gold)}
 .intro-tag{margin:10px 0 0;text-align:center;font-size:clamp(18px,2vw,26px);font-weight:700;color:var(--gold)}
 @media (max-width:760px){.hero .sub-main{font-size:clamp(18px,5.2vw,22px)}.hero .sub{font-size:16px}.hero-note{font-size:12px}}
 .hero .sub-main{text-wrap:balance}
+
+.how-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,2vw,24px);margin-top:clamp(24px,3vw,40px);max-width:1040px;margin-left:auto;margin-right:auto}
+.how-grid .plan-card p:last-child{margin-bottom:0}
+.how-cta{text-align:center;margin-top:clamp(24px,3vw,40px)}
+@media (max-width:760px){.how-grid{grid-template-columns:1fr}}
+.reg-stages{display:grid;gap:12px;margin:22px 0 4px}
+.reg-stages .plan-card{padding:18px 20px}
+.reg-stages .plan-card b{margin-bottom:6px}
+.reg-stages .plan-card p{font-size:14.5px;margin:0}
+.reg-fee{margin:18px 0 4px;font-size:clamp(20px,2.2vw,26px);font-weight:700}
+.reg-fee-sub{margin:0 0 16px;color:var(--text-2)}
+.reg-help{margin:16px 0 0;font-size:14px;line-height:1.8;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -604,6 +617,7 @@ ul.hero-meta li+li::before{content:"·";margin-right:32px;color:var(--gold)}
         <li><a href="#speakers">三位講師</a></li>
         <li><a href="#agenda">活動流程</a></li>
         <li><a href="#compass">人生導航</a></li>
+        <li><a href="#action">21天實踐計畫</a></li>
         <li><a href="#faq">常見問題</a></li>
         <li><a href="#registration" class="nav-cta">立即報名</a></li>
       </ul>
@@ -962,6 +976,20 @@ ul.hero-meta li+li::before{content:"·";margin-right:32px;color:var(--gold)}
   </div>
 </section>
 
+<!-- S09b HOW 21 DAYS -->
+<section class="chapter how" id="plan-how" aria-labelledby="how-title">
+  <div class="wrap">
+    <div class="center"><p class="label">21天如何進行</p><h2 class="title" id="how-title">每天一點點<br>讓改變真正開始</h2></div>
+    <div class="how-grid">
+      <div class="plan-card"><b>01｜每日線上引導</b><p>每天提供一項人生探索主題與實作任務。</p><p>多數任務可利用約10–15分鐘開始進行，實際時間依個人情況調整。</p></div>
+      <div class="plan-card"><b>02｜每週重點任務</b><p>每週圍繞一個核心主題，完成一份可以保留、持續使用的實作成果。</p></div>
+      <div class="plan-card" id="howCommunity"><b>03｜線上共學交流</b><p>透過活動專屬的線上交流方式，分享學習心得、討論常見問題，讓參與者能從不同人生經驗中得到啟發。</p></div>
+      <div class="plan-card"><b>04｜21天成果整理</b><p>活動最後，回顧三週的探索及實際行動，整理出2027年90天人生行動計畫。</p></div>
+    </div>
+    <p class="how-cta"><a class="btn btn-primary" href="#registration">立即報名｜完整參與NT$600</a></p>
+  </div>
+</section>
+
 <!-- S10 SUPPORT -->
 <section class="chapter neb neb-ice neb-r" id="support" aria-labelledby="su-title">
   <div class="wrap">
@@ -978,10 +1006,18 @@ ul.hero-meta li+li::before{content:"·";margin-right:32px;color:var(--gold)}
 <section class="chapter reg" id="registration" aria-labelledby="rg-title">
   <div class="wrap">
     <p class="label">報名</p>
-    <h2 class="title" id="rg-title">找到你的下一步<br>從這場講座開始</h2>
+    <h2 class="title" id="rg-title">NT$600，開啟你的<br>下一段人生探索。</h2>
     <div class="reg-grid">
       <div>
-        <p class="price"><b class="num">NT$600</b><span>每人參與費用，包含 12/13 現場講座與 12/14–1/3 的 21 天線上實踐計畫。先登入並填寫報名資料，之後再以 Email 收到的連結線上付款。</span></p>
+        <p style="color:var(--text-2);margin:0">這次報名包含兩個階段：</p>
+        <div class="reg-stages">
+          <div class="plan-card"><b>12/13｜現場AI人生探索講座</b><p>3.5小時的專業分享、真實經驗交流與iSTAR Compass人生導航體驗。</p></div>
+          <div class="plan-card"><b>12/14–1/3｜21天理想人生實踐計畫</b><p>每日線上引導、每週行動任務與共學交流，協助你完成自己的理想人生與90天行動計畫。</p></div>
+        </div>
+        <p class="reg-fee">完整參與費用：NT$600／人</p>
+        <p class="reg-fee-sub">一次報名，即包含現場活動及會後21天線上實踐計畫。</p>
+        <a class="btn btn-primary" href="#regStatus">立即報名｜完整參與NT$600</a>
+        <p class="reg-help">名額依現場場地容量限制，完成付款並收到主辦單位確認後，才算正式報名成功。線上實踐計畫的加入方式，將透過報名時提供的Email寄送給已確認報名者。</p>
         <p style="color:var(--text-2);margin-top:28px">請先確認活動資訊及退款規則，再登入 Google 帳號填寫報名資料。主辦方會以 Email 寄送線上付款連結（付款方式與期限以通知信為準，待確認），完成付款後才確認入場資格。送出報名資料不代表已確認入場資格。</p>
         <ol class="flow" aria-label="報名流程">
           <li>確認活動資訊與退款規則</li>
@@ -1006,6 +1042,15 @@ ul.hero-meta li+li::before{content:"·";margin-right:32px;color:var(--gold)}
       <details><summary>我只想經營興趣，不想變現，可以參加嗎？</summary><p>可以。興趣本身就有價值，不需要成為商業項目。</p></details>
       <details><summary>聽完講座一定會知道適合什麼嗎？</summary><p>講座協助整理選項及建立初步方向，不能保證一次找到答案。</p></details>
       <details><summary>如何確認付款與報名成功？</summary><p>完成付款並在本頁登入 Google、送出報名資料後，系統會先寄出「已收到報名」通知；主辦方核對款項後，再寄信到你登入的 Google 帳號 Email 通知報名結果。</p></details>
+      <details><summary>600元包含哪些內容？</summary><p>包含2026年12月13日14:00–17:30的現場講座，以及12月14日至2027年1月3日的21天理想人生線上實踐計畫。不需要另外支付21天計畫的參與費用。</p></details>
+      <details><summary>21天理想人生實踐計畫是什麼？</summary><p>這是一套以認識自我、覺察自我、創造自我為主軸的線上行動計畫。透過每天的小任務與每週的實作成果，協助參加者釐清人生方向，並開始採取具體行動。</p></details>
+      <details><summary>完全沒有AI基礎，也可以參加嗎？</summary><p>可以。活動不需要程式設計或專業AI背景，重點是認識自己的需求與方向，學習如何運用工具及具體行動探索人生可能性。</p></details>
+      <details><summary>一定要有創業打算嗎？</summary><p>不需要。無論你希望繼續在職場發展、探索副業、經營興趣、改善生活，或規劃創業，都可以參加。這套計畫希望協助你找到適合自己的方向，不會要求每個人都必須創業。</p></details>
+      <details><summary>21天每天都需要花很多時間嗎？</summary><p>多數任務可以從每天10–15分鐘開始，部分需要深入思考、資料整理或實際行動的作業，則依個人情況投入更多時間。</p></details>
+      <details><summary>21天結束後，我會完成什麼？</summary><p>預計完成三份主要成果：《我的理想人生藍圖》、《人生現況與改變路徑圖》、《2027年90天理想人生行動計畫》。實際完成程度取決於個人參與與執行情況。</p></details>
+      <details><summary>活動結束後，如何參加21天線上計畫？</summary><p>主辦單位將透過報名時提供的Email，通知已完成報名者21天計畫的參與方式、開始日期與相關資訊。</p></details>
+      <details><summary>21天計畫有個別輔導嗎？</summary><p>本次600元方案以線上引導、實作任務與共學交流為主，不包含一對一深度顧問輔導。如未來另有個別諮詢或其他方案，將清楚說明服務內容與費用，由參加者自行決定是否需要。</p></details>
+      <details><summary>如果無法每天完成任務怎麼辦？</summary><p>建議依每週主題持續參與，不需要因為某一天沒有完成就放棄整個計畫。關於任務資料保留期限、是否能補交或觀看回放，以主辦單位正式公布的方式為準。</p></details>
       <details><summary>如果無法出席可以退款嗎？</summary><p>依主辦方正式公布的取消與退款規則辦理；規則未公布前不開放付款。</p></details>
     </div>
   </div>
@@ -1072,6 +1117,7 @@ const timeText = CFG.startTime ? CFG.startTime + (CFG.endTime ? '–' + CFG.endT
 const placeText = CFG.venue ? CFG.venue + (CFG.address ? '（' + CFG.address + '）' : '') : '';
 const mapUrl = CFG.address ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(CFG.address) : '';
 
+(function(){const n=CFG.communityNote;if(n){const c=document.getElementById('howCommunity');const p=document.createElement('p');p.textContent=n;c.appendChild(p);}})();
 document.getElementById('heroCta').textContent = isOpen ? '立即報名｜NT$' + CFG.fee + '參與完整計畫' : '查看活動資訊';
 document.getElementById('mobileCtaBtn').textContent = isOpen ? '立即訂票' : '查看活動資訊';
 
