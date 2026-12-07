@@ -19,7 +19,7 @@ const CONFIG = {
   FEE: 600,
   EVENT_TITLE: 'AI 時代，找到自己的可能性',
   EVENT_WHEN: '2026/12/13（日）14:00–17:30',
-  EVENT_PLACE: '沃茲新創《站前館》藝文展間（臺中市東區富仁里自由二街91號）',
+  EVENT_PLACE: '沃茲新創《站前館》藝文展間（臺中市東區自由二街91號）',
   ORGANIZER: '谷哥創業俱樂部 RE:START',
   CONTACT_EMAIL: 'iwillstar58@gmail.com',                    // 回覆信箱；空白則不設
   NOTIFY_ADMIN: '',                     // 有新報名時通知的管理者 Email；空白＝不通知
